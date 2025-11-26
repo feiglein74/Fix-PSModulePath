@@ -1,0 +1,16 @@
+# PowerShell
+*.ps1xml
+
+# Logs
+*.log
+
+# Editor
+.vscode/
+*.code-workspace
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# macOS
+.DS_Store

@@ -1,0 +1,23 @@
+# Changelog
+
+Alle wichtigen Änderungen an diesem Projekt werden hier dokumentiert.
+
+Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
+Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
+
+## [1.0.0] - 2025-11-26
+
+### Geändert
+- Komplette Überarbeitung: User-Level statt Machine-Level PSModulePath
+- Neuer Zielpfad: `$env:LOCALAPPDATA` statt `C:\PowerShell\Modules`
+- Vereinfachte Parameter: nur noch `-Apply` und `-Cleanup`
+
+### Entfernt
+- `-NewModulePath` Parameter (feste Pfade reichen aus)
+- `-Simulate` Parameter (ist jetzt Default)
+- Logging nach `$env:ProgramData` (nicht mehr nötig)
+- Alte Script-Versionen (v1, v2, v3)
+
+## [0.x] - Frühere Versionen
+
+Experimentelle Versionen mit Machine-Level Änderungen - verworfen.
