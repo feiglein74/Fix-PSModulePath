@@ -10,3 +10,5 @@
 - [x] User-Level statt Machine-Level PSModulePath verwenden
 - [x] Alte Versionen und Issues aufräumen
 - [x] CLAUDE.md aktualisieren
+- [x] Pester Tests hinzufügen
+- [x] Script testbar machen (Funktionen extrahiert)
