@@ -1,11 +1,11 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [switch]$Apply,
     [switch]$Cleanup
 )
 
 # Neue Modulpfade (außerhalb von OneDrive)
-function Get-NewModulePaths {
+function Get-NewModulePath {
     return @{
         "PowerShell"       = Join-Path $env:LOCALAPPDATA "PowerShell\Modules"
         "WindowsPowerShell" = Join-Path $env:LOCALAPPDATA "WindowsPowerShell\Modules"
@@ -13,7 +13,7 @@ function Get-NewModulePaths {
 }
 
 # OneDrive-Modulpfade (zu entfernen)
-function Get-OneDriveModulePaths {
+function Get-OneDriveModulePath {
     $paths = @()
     $roots = @($env:OneDrive, $env:OneDriveCommercial) | Where-Object { $_ }
     $docNames = @("Documents", "Dokumente")
@@ -76,7 +76,7 @@ function Invoke-PSModulePathFix {
         [switch]$Cleanup
     )
 
-    $newPaths = Get-NewModulePaths
+    $newPaths = Get-NewModulePath
     $userPathRaw = [System.Environment]::GetEnvironmentVariable("PSModulePath", "User")
     $result = Get-CleanedModulePath -CurrentPath $userPathRaw -NewPaths $newPaths
 
@@ -102,7 +102,7 @@ function Invoke-PSModulePathFix {
     $finalPaths | ForEach-Object { Write-Host "  $_" -ForegroundColor Green }
 
     # OneDrive-Ordner finden
-    $oneDriveFolders = Get-OneDriveModulePaths
+    $oneDriveFolders = Get-OneDriveModulePath
     if ($oneDriveFolders.Count -gt 0) {
         Write-Host ""
         Write-Host "OneDrive-Modulordner gefunden:" -ForegroundColor Yellow

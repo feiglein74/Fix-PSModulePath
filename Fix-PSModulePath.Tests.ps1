@@ -3,6 +3,13 @@ BeforeAll {
     . $PSScriptRoot\Fix-PSModulePath.ps1
 }
 
+Describe "PSScriptAnalyzer" {
+    It "Keine Fehler oder Warnungen (außer Write-Host)" {
+        $results = Invoke-ScriptAnalyzer -Path $PSScriptRoot\Fix-PSModulePath.ps1 -ExcludeRule PSAvoidUsingWriteHost
+        $results | Should -BeNullOrEmpty
+    }
+}
+
 Describe "Test-OneDrivePath" {
     Context "Erkennt OneDrive-Pfade" {
         It "Erkennt persönliches OneDrive" {
@@ -42,20 +49,20 @@ Describe "Test-OneDrivePath" {
     }
 }
 
-Describe "Get-NewModulePaths" {
+Describe "Get-NewModulePath" {
     It "Gibt Hashtable mit zwei Einträgen zurück" {
-        $paths = Get-NewModulePaths
+        $paths = Get-NewModulePath
         $paths | Should -BeOfType [hashtable]
         $paths.Count | Should -Be 2
     }
 
     It "Enthält PowerShell-Pfad in LocalAppData" {
-        $paths = Get-NewModulePaths
+        $paths = Get-NewModulePath
         $paths["PowerShell"] | Should -BeLike "*\AppData\Local\PowerShell\Modules"
     }
 
     It "Enthält WindowsPowerShell-Pfad in LocalAppData" {
-        $paths = Get-NewModulePaths
+        $paths = Get-NewModulePath
         $paths["WindowsPowerShell"] | Should -BeLike "*\AppData\Local\WindowsPowerShell\Modules"
     }
 }
@@ -70,16 +77,16 @@ Describe "Get-CleanedModulePath" {
 
     Context "Filtert OneDrive-Pfade" {
         It "Entfernt OneDrive-Pfade aus dem Ergebnis" {
-            $input = "C:\Users\Test\OneDrive\Documents\PowerShell\Modules;C:\Program Files\PowerShell\Modules"
-            $result = Get-CleanedModulePath -CurrentPath $input -NewPaths $testNewPaths
+            $inputPath = "C:\Users\Test\OneDrive\Documents\PowerShell\Modules;C:\Program Files\PowerShell\Modules"
+            $result = Get-CleanedModulePath -CurrentPath $inputPath -NewPaths $testNewPaths
 
             $result.FinalPaths | Should -Not -Contain "C:\Users\Test\OneDrive\Documents\PowerShell\Modules"
             $result.FinalPaths | Should -Contain "C:\Program Files\PowerShell\Modules"
         }
 
         It "Behält alle Nicht-OneDrive-Pfade" {
-            $input = "C:\Path1;C:\Users\Test\OneDrive\Docs;C:\Path2"
-            $result = Get-CleanedModulePath -CurrentPath $input -NewPaths $testNewPaths
+            $inputPath = "C:\Path1;C:\Users\Test\OneDrive\Docs;C:\Path2"
+            $result = Get-CleanedModulePath -CurrentPath $inputPath -NewPaths $testNewPaths
 
             $result.FinalPaths | Should -Contain "C:\Path1"
             $result.FinalPaths | Should -Contain "C:\Path2"
@@ -88,16 +95,16 @@ Describe "Get-CleanedModulePath" {
 
     Context "Fügt neue Pfade hinzu" {
         It "Fügt neue Pfade am Anfang hinzu" {
-            $input = "C:\ExistingPath"
-            $result = Get-CleanedModulePath -CurrentPath $input -NewPaths $testNewPaths
+            $inputPath = "C:\ExistingPath"
+            $result = Get-CleanedModulePath -CurrentPath $inputPath -NewPaths $testNewPaths
 
             $result.FinalPaths[0] | Should -BeIn $testNewPaths.Values
             $result.FinalPaths[-1] | Should -Be "C:\ExistingPath"
         }
 
         It "Fügt bereits vorhandene Pfade nicht doppelt hinzu" {
-            $input = "C:\Test\PowerShell\Modules;C:\Other"
-            $result = Get-CleanedModulePath -CurrentPath $input -NewPaths $testNewPaths
+            $inputPath = "C:\Test\PowerShell\Modules;C:\Other"
+            $result = Get-CleanedModulePath -CurrentPath $inputPath -NewPaths $testNewPaths
 
             $count = ($result.FinalPaths | Where-Object { $_ -eq "C:\Test\PowerShell\Modules" }).Count
             $count | Should -Be 1
@@ -120,8 +127,8 @@ Describe "Get-CleanedModulePath" {
         }
 
         It "Erzeugt korrekten NewUserPath String" {
-            $input = "C:\Path1;C:\Path2"
-            $result = Get-CleanedModulePath -CurrentPath $input -NewPaths $testNewPaths
+            $inputPath = "C:\Path1;C:\Path2"
+            $result = Get-CleanedModulePath -CurrentPath $inputPath -NewPaths $testNewPaths
 
             $result.NewUserPath | Should -Match ";"
             $result.NewUserPath.Split(';').Count | Should -Be 4
