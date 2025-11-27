@@ -14,3 +14,7 @@ desktop.ini
 
 # macOS
 .DS_Store
+
+# Claude Code (projekt-spezifischer Kontext, nicht für andere relevant)
+.claude/
+CLAUDE.md

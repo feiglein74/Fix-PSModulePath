@@ -1,3 +1,4 @@
+﻿#Requires -Modules Pester
 # Pester Tests für Fix-PSModulePath
 BeforeAll {
     . $PSScriptRoot\Fix-PSModulePath.ps1
@@ -69,7 +70,7 @@ Describe "Get-NewModulePath" {
 
 Describe "Get-CleanedModulePath" {
     BeforeAll {
-        $testNewPaths = @{
+        $script:testNewPaths = @{
             "PowerShell" = "C:\Test\PowerShell\Modules"
             "WindowsPowerShell" = "C:\Test\WindowsPowerShell\Modules"
         }
